@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orçamento Link Up 📝</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #6366f1;
+            --success: #22c55e;
+            --bg: #f0f2f5;
+            --dark: #1e293b;
+            --glass: rgba(255, 255, 255, 0.95);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f1f5f9 100%);
+            color: var(--dark);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background: var(--glass);
+            width: 100%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        h2 {
+            text-align: center;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+            font-size: 1.6rem;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin: 20px 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .input-group { margin-bottom: 15px; }
+       
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: #ffffff;
+        }
+
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); outline: none; }
+
+        /* Lista Dinâmica */
+        .materials-container {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .material-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } }
+
+        .btn-add {
+            background: white;
+            color: var(--primary);
+            border: 2px dashed var(--primary);
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .btn-add:hover { background: #eff6ff; }
+
+        /* Totais */
+        .summary-card {
+            background: var(--dark);
+            color: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .summary-card span { font-size: 0.8rem; opacity: 0.8; }
+        .summary-card h3 { margin: 5px 0 0; font-size: 1.8rem; color: #60a5fa; }
+
+        .btn-whatsapp {
+            width: 100%;
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 16px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 20px rgba(34, 197, 94, 0.2);
+        }
+
+        .row { display: flex; gap: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Orçamento Link Up</h2>
+
+    <div class="input-group">
+        <label>👤 Dados do Cliente</label>
+        <input type="text" id="cliente" placeholder="Nome Completo">
+    </div>
+
+    <div class="section-title">📅 Agendamento e Prazo</div>
+    <div class="row">
+        <div class="input-group" style="flex: 1.5;">
+            <label>Data de Início</label>
+            <input type="date" id="dataInicio">
+        </div>
+        <div class="input-group" style="flex: 1;">
+            <label>Horário</label>
+            <input type="time" id="horaInicio">
+        </div>
+    </div>
+    <div class="input-group">
+        <label>⏳ Prazo Estimado</label>
+        <input type="text" id="prazo" placeholder="Ex: 5 dias úteis">
+    </div>
+
+    <div class="section-title">💰 Valores do Serviço</div>
+    <div class="input-group">
+        <label>🛠️ Mão de Obra (R$)</label>
+        <input type="number" id="maoObra" placeholder="0,00" oninput="calcularGeral()">
+    </div>
+
+    <div class="materials-container">
+        <label>📝 Lista de Materiais</label>
+        <div id="listaItens"></div>
+        <button class="btn-add" onclick="adicionarItem()">+ Adicionar Item</button>
+    </div>
+
+    <div class="summary-card">
+        <span>TOTAL DO INVESTIMENTO</span>
+        <h3 id="totalGeral">R$ 0,00</h3>
+    </div>
+
+    <button class="btn-whatsapp" onclick="enviarOrcamento()">
+        <span>💬</span> Enviar Orçamento VIP
+    </button>
+</div>
+
+<script>
+    // Inicializar a data de hoje no calendário
+    document.getElementById('dataInicio').valueAsDate = new Date();
+
+    function adicionarItem() {
+        const container = document.getElementById('listaItens');
+        const div = document.createElement('div');
+        div.className = 'material-row';
+        div.innerHTML = `
+            <input type="text" placeholder="Item (ex: Tinta)" class="item-nome" oninput="calcularGeral()">
+            <input type="number" placeholder="R$" class="item-preco" style="width: 100px" oninput="calcularGeral()">
+        `;
+        container.appendChild(div);
+    }
+
+    function calcularGeral() {
+        const maoObra = parseFloat(document.getElementById('maoObra').value) || 0;
+        const precos = document.querySelectorAll('.item-preco');
+       
+        let totalMateriais = 0;
+        precos.forEach(p => totalMateriais += (parseFloat(p.value) || 0));
+
+        const total = maoObra + totalMateriais;
+        document.getElementById('totalGeral').innerText = `R$ ${total.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
+        return { total, totalMateriais };
+    }
+
+    function enviarOrcamento() {
+        const cliente = document.getElementById('cliente').value || "Cliente";
+        const maoObra = parseFloat(document.getElementById('maoObra').value) || 0;
+        const data = document.getElementById('dataInicio').value.split('-').reverse().join('/');
+        const hora = document.getElementById('horaInicio').value;
+        const prazo = document.getElementById('prazo').value;
+       
+        const nomes = document.querySelectorAll('.item-nome');
+        const precos = document.querySelectorAll('.item-preco');
+       
+        let materiaisTexto = "";
+        nomes.forEach((n, i) => {
+            if(n.value) {
+                const preco = parseFloat(precos[i].value) || 0;
+                materiaisTexto += `• ${n.value}: R$ ${preco.toFixed(2)}%0A`;
+            }
+        });
+
+        const { total } = calcularGeral();
+
+        const msg =
+            `*PROPOSTA DE SERVIÇO* 📋%0A%0A` +
+            `*🙋🏻‍♀️🙋🏻‍♂️ CLIENTE:* ${cliente}%0A` +
+            `--------------------------%0A` +
+            `*📅 DATA:* ${data} às ${hora || '--:--'}%0A` +
+            `*⏳ PRAZO:* ${prazo}%0A` +
+            `--------------------------%0A` +
+            `*🛠️ MÃO DE OBRA:* R$ ${maoObra.toFixed(2)}%0A` +
+            (materiaisTexto ? `%0A*📦 MATERIAIS:*%0A${materiaisTexto}` : "") +
+            `--------------------------%0A` +
+            `*💰 VALOR TOTAL: R$ ${total.toFixed(2)}*%0A%0A` +
+            `_Aguardo seu retorno para confirmarmos!_ 👍`;
+
+        window.open(`https://wa.me/?text=${msg}`, '_blank');
+    }
+
+    // Já começa com uma linha de material
+    adicionarItem();
+</script>
+
+</body>
+</html>
+
